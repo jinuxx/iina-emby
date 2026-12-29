@@ -5,6 +5,7 @@ import {
   clearLibraryCache,
   fetchEpisodes,
   fetchItemDetails,
+  fetchSectionItems,
   isIdentifySupported,
   searchRemoteItem,
 } from "./emby-library-client";
@@ -136,5 +137,22 @@ describe("emby-library-client caching and deduplication", () => {
     expect(episodes).toHaveLength(1);
     expect(episodes[0].Id).toBe("ep-3");
     expect(episodes[0].Name).toBe("S02E01");
+  });
+
+  it("requests DateCreated and related metadata fields in fetchSectionItems", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue({
+      ok: true,
+      json: async () => ({ Items: [], TotalRecordCount: 0 }),
+    } as Response);
+
+    await fetchSectionItems(dummyServer, "lib-1");
+
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    const requestUrl = new URL(String(fetchSpy.mock.calls[0][0]));
+    const fields = requestUrl.searchParams.get("Fields")?.split(",") ?? [];
+    expect(fields).toContain("DateCreated");
+    expect(fields).toContain("PremiereDate");
+    expect(fields).toContain("OriginalTitle");
+    expect(fields).toContain("RecursiveItemCount");
   });
 });

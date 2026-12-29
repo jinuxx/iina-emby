@@ -205,4 +205,27 @@ describe("filterAndSortSectionItems", () => {
     });
     expect(combined.map((i) => i.Name)).toEqual(["Inception"]);
   });
+
+  it("handles missing and invalid DateCreated values safely when sorting by date", () => {
+    const itemsWithInvalidDates: EmbyItemMetadata[] = [
+      { Id: "a", Name: "Missing", Type: "Movie" },
+      { Id: "b", Name: "Invalid", Type: "Movie", DateCreated: "not-a-date" },
+      { Id: "c", Name: "Older", Type: "Movie", DateCreated: "2024-01-10T00:00:00Z" },
+      { Id: "d", Name: "Newer", Type: "Movie", DateCreated: "2025-06-15T00:00:00Z" },
+    ];
+
+    const dateDesc = filterAndSortSectionItems(itemsWithInvalidDates, {
+      filter: "all",
+      sortBy: "date",
+      sortOrder: "desc",
+    });
+    expect(dateDesc.map((i) => i.Name)).toEqual(["Newer", "Older", "Missing", "Invalid"]);
+
+    const dateAsc = filterAndSortSectionItems(itemsWithInvalidDates, {
+      filter: "all",
+      sortBy: "date",
+      sortOrder: "asc",
+    });
+    expect(dateAsc.map((i) => i.Name)).toEqual(["Missing", "Invalid", "Older", "Newer"]);
+  });
 });

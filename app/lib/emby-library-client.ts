@@ -350,7 +350,7 @@ export async function fetchSectionItems(
       Limit: String(limit),
       IncludeItemTypes: includeItemTypes,
       Fields:
-        "CommunityRating,ProductionYear,Genres,GenreItems,ImageTags,BackdropImageTags,UserData,PrimaryImageAspectRatio,SeriesName,ProviderIds",
+        "CommunityRating,ProductionYear,DateCreated,PremiereDate,OriginalTitle,RecursiveItemCount,Genres,GenreItems,ImageTags,BackdropImageTags,UserData,PrimaryImageAspectRatio,SeriesName,ProviderIds",
       EnableImageTypes: "Primary,Backdrop,Thumb",
       ImageTypeLimit: "1",
     });

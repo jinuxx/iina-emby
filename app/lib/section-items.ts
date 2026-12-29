@@ -38,6 +38,21 @@ export interface FilterAndSortSectionItemsOptions {
   resumeItemIds?: Set<string>;
 }
 
+function parseDateTimestamp(date?: string): number {
+  if (!date) return 0;
+  const timestamp = Date.parse(date);
+  return Number.isNaN(timestamp) ? 0 : timestamp;
+}
+
+function getItemYear(item: EmbyItemMetadata): number {
+  if (typeof item.ProductionYear === "number" && !Number.isNaN(item.ProductionYear)) {
+    return item.ProductionYear;
+  }
+  if (!item.PremiereDate) return 0;
+  const year = new Date(item.PremiereDate).getFullYear();
+  return Number.isNaN(year) ? 0 : year;
+}
+
 /**
  * Filter and sort section items in-memory.
  */
@@ -66,7 +81,7 @@ export function filterAndSortSectionItems(items: EmbyItemMetadata[], options: Fi
 
     // 3. Filter by Year
     if (year && year !== "all") {
-      const itemYear = item.ProductionYear ?? (item.PremiereDate ? new Date(item.PremiereDate).getFullYear() : 0);
+      const itemYear = getItemYear(item);
       if (year === "earlier") {
         if (itemYear <= 0 || itemYear >= 1990) return false;
       } else if (year.endsWith("s")) {
@@ -98,14 +113,13 @@ export function filterAndSortSectionItems(items: EmbyItemMetadata[], options: Fi
         result = (a.Name || "").localeCompare(b.Name || "", undefined, { sensitivity: "base", numeric: true });
         break;
       case "date": {
-        const da = a.DateCreated ? new Date(a.DateCreated).getTime() : 0;
-        const db = b.DateCreated ? new Date(b.DateCreated).getTime() : 0;
+        const da = parseDateTimestamp(a.DateCreated);
+        const db = parseDateTimestamp(b.DateCreated);
         result = da - db;
         break;
       }
       case "year": {
-        const getYear = (it: EmbyItemMetadata) => it.ProductionYear ?? (it.PremiereDate ? new Date(it.PremiereDate).getFullYear() : 0);
-        result = getYear(a) - getYear(b);
+        result = getItemYear(a) - getItemYear(b);
         break;
       }
       case "rating": {
